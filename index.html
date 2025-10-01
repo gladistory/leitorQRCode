@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Leitor de Código de Barras</title>
+  <style>
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #f4f4f4; }
+    #camera { width: 400px; height: 300px; border: 2px solid black; }
+  </style>
+</head>
+<body>
+  <h1>Scanner de Produto</h1>
+    <button onclick="initCamera()">Iniciar Câmera</button>
+  <div id="camera"></div>
+  
+  <table id="tabela">
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Nome</th>
+        <th>Preço</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
+  <script>
+    // Inicializa a câmera
+    function initCamera() {
+    Quagga.init({
+      inputStream: {
+        name: "Live",
+        type: "LiveStream",
+        target: document.querySelector('#camera'),
+        constraints: {
+        width: 400,
+        height: 300
+        }
+      },
+      decoder: { readers: ["ean_reader"] } // ean_reader para código de barras comum
+    }, err => {
+      if (err) { console.error(err); return }
+      Quagga.start();
+    });
+    }
+
+    // Quando detectar um código
+    Quagga.onDetected(data => {
+      let codigo = data.codeResult.code;
+      
+      // Simulação de busca de produto
+      let produto = { nome: "Produto Exemplo", preco: "R$ 10,00" };
+
+      let tbody = document.querySelector("#tabela tbody");
+      let row = `<tr><td>${codigo}</td><td>${produto.nome}</td><td>${produto.preco}</td></tr>`;
+      tbody.innerHTML += row;
+      Quagga.stop(); // Para a câmera após a leitura
+      // Remove o vídeo da tela após parar
+      document.getElementById('camera').innerHTML = '';
+    });
+  </script>
+</body>
+</html>
